@@ -20,7 +20,7 @@ function showError(message) {
 
 // A visible, on-page log of the relay call (steps, HTTP status, error code).
 // Never the password: callRelay only logs sizes and codes, not field values.
-const BUILD = "leumi-ui v3";
+const BUILD = "leumi-ui v4";
 const logBox = el("pre", { class: "relaylog", "aria-live": "polite" });
 $("advanced-box").insertAdjacentElement("beforebegin", logBox);
 function log(line) {
@@ -94,6 +94,9 @@ $("leumi-form").addEventListener("submit", async (event) => {
     }
     log("success: account read, signing in");
     saveSaved({ leumi: r.body.session });
+    // Hand the data we just read to index.html so it shows at once, instead
+    // of making it run a second full headless login to fetch the same thing.
+    try { sessionStorage.setItem("tb-leumi-handoff", JSON.stringify({ body: r.body.body, number: r.body.number, session: r.body.session })); } catch {}
     location.href = "index.html";
   } catch (e) {
     log(`exception: ${e?.name ?? "error"}`);

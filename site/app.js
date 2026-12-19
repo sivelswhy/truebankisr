@@ -354,7 +354,9 @@ document.addEventListener("keydown", (e) => {
   document.querySelector("#dash input[type=search]")?.focus();
 });
 
-// A Leumi bookmark hand-off (leumi-login.js): one-shot, consumed immediately.
+// A Leumi hand-off (leumi-login.js or the bookmark): one-shot data read just
+// now, consumed immediately so no second login runs on this load.
+let leumiHandled = false;
 (() => {
   let handoff = null;
   try {
@@ -365,6 +367,8 @@ document.addEventListener("keydown", (e) => {
   try {
     state ??= newState();
     state.leumi = parseLeumi(String(handoff.body), String(handoff.number ?? ""));
+    if (handoff.session) state.leumiSession = handoff.session; // relay sign-in: keep the token for later refreshes
+    leumiHandled = true;
     render();
   } catch { /* malformed: just ignore it */ }
 })();
@@ -397,7 +401,7 @@ document.addEventListener("keydown", (e) => {
     });
   }
 
-  if (saved.leumi) {
+  if (saved.leumi && !leumiHandled) {
     $("link-leumi").disabled = true;
     $("leumi-busy").textContent = T.leumiBusy;
     $("leumi-busy").hidden = false;
