@@ -149,7 +149,11 @@ function render() {
     showChoose();
   });
   const connect = iconButton("Plug", T.connect);
-  connect.addEventListener("click", () => { location.href = state.max ? "leumi.html" : "max.html"; });
+  connect.addEventListener("click", () => {
+    // Leumi lives in memory only: hand it to the next page so connecting Max does not lose it.
+    if (state.leumiRaw) try { sessionStorage.setItem("tb-leumi-handoff", JSON.stringify({ ...state.leumiRaw, session: state.leumiSession })); } catch {}
+    location.href = state.max ? "leumi.html" : "max.html";
+  });
   const refreshMax = state.maxSession ? iconButton("Repeat", T.refresh) : null;
   refreshMax?.addEventListener("click", async () => {
     refreshMax.disabled = true;
@@ -177,6 +181,7 @@ function render() {
         return;
       }
       state.leumi = parseLeumi(String(r.body.body), String(r.body.number ?? ""));
+      state.leumiRaw = { body: r.body.body, number: r.body.number };
       state.leumiSession = r.body.session;
       saveSaved({ leumi: state.leumiSession });
       render();
@@ -367,6 +372,7 @@ let leumiHandled = false;
   try {
     state ??= newState();
     state.leumi = parseLeumi(String(handoff.body), String(handoff.number ?? ""));
+    state.leumiRaw = { body: handoff.body, number: handoff.number };
     if (handoff.session) state.leumiSession = handoff.session; // relay sign-in: keep the token for later refreshes
     leumiHandled = true;
     render();
@@ -409,9 +415,10 @@ let leumiHandled = false;
       if (r.ok) {
         state ??= newState();
         state.leumi = parseLeumi(String(r.body.body), String(r.body.number ?? ""));
+        state.leumiRaw = { body: r.body.body, number: r.body.number };
         state.leumiSession = r.body.session;
         saveSaved({ leumi: state.leumiSession });
-      } else {
+      } else if (r.error === "session") {
         saveSaved({ leumi: null });
       }
     }).catch(() => {}).finally(() => {
