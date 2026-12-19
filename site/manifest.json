@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "True Balance",
+  "short_name": "True Balance",
+  "description": "Leumi balance minus Max charges that have not been debited yet.",
+  "lang": "en",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F2F7",
+  "theme_color": "#101A36",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

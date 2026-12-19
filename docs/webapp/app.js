@@ -8,6 +8,7 @@ import {
   T, lang, $, el, svg, icon, tile, iconButton, setIconButton,
   RELAY, callRelay, loadSaved, saveSaved, clearSaved,
 } from "./shared.js";
+import { saveLeumiHandoff, takeLeumiHandoff, clearLeumiHandoff } from "./handoff.js";
 
 $("lead").textContent = T.chooseLead;
 $("link-max").textContent = T.connectMax;
@@ -145,13 +146,14 @@ function render() {
   forget.addEventListener("click", () => {
     state = null;
     clearSaved();
+    clearLeumiHandoff();
     document.body.classList.remove("hide");
     showChoose();
   });
   const connect = iconButton("Plug", T.connect);
   connect.addEventListener("click", () => {
     // Leumi lives in memory only: hand it to the next page so connecting Max does not lose it.
-    if (state.leumiRaw) try { sessionStorage.setItem("tb-leumi-handoff", JSON.stringify({ ...state.leumiRaw, session: state.leumiSession })); } catch {}
+    if (state.leumiRaw) saveLeumiHandoff({ ...state.leumiRaw, session: state.leumiSession });
     location.href = state.max ? "leumi.html" : "max.html";
   });
   const refreshMax = state.maxSession ? iconButton("Repeat", T.refresh) : null;
@@ -363,11 +365,7 @@ document.addEventListener("keydown", (e) => {
 // now, consumed immediately so no second login runs on this load.
 let leumiHandled = false;
 (() => {
-  let handoff = null;
-  try {
-    const raw = sessionStorage.getItem("tb-leumi-handoff");
-    if (raw) { handoff = JSON.parse(raw); sessionStorage.removeItem("tb-leumi-handoff"); }
-  } catch {}
+  const handoff = takeLeumiHandoff();
   if (!handoff) return;
   try {
     state ??= newState();

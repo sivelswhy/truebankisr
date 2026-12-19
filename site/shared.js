@@ -208,3 +208,9 @@ export function saveSaved(patch) {
 export function clearSaved() {
   try { localStorage.removeItem(STORAGE_KEY); } catch {}
 }
+
+if ("serviceWorker" in navigator) {
+  const register = () => navigator.serviceWorker.register("./sw.js").catch(() => {});
+  if (document.readyState === "complete") register();
+  else window.addEventListener("load", register);
+}

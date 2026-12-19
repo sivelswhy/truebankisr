@@ -13,7 +13,7 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--label);
          font: 16px/1.4 -apple-system, system-ui, "Segoe UI", sans-serif; min-height: 100vh; }
-  main { max-width: 1240px; margin: 0 auto; padding: 24px 20px calc(40px + env(safe-area-inset-bottom)); }
+  main { max-width: 1240px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom)); }
   h1 { font: 700 28px var(--rounded); margin: 0; }
   h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
        color: var(--secondary); margin: 0 0 8px 4px; }

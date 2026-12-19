@@ -4,6 +4,7 @@
 import { LEUMI_ORIGIN, LEUMI_URL, OPENER_NAME, bookmarkletHref } from "./leumi.js";
 import { parseLeumi } from "./lib.js";
 import { T, $, icon, el, iconButton, callRelay, RELAY, saveSaved } from "./shared.js";
+import { saveLeumiHandoff } from "./handoff.js";
 
 $("back-link").textContent = T.backHome;
 $("lead").textContent = T.leumiLead;
@@ -55,7 +56,7 @@ window.addEventListener("message", (e) => {
     const body = String(e.data.body), number = String(e.data.number ?? "");
     parseLeumi(body, number); // validated before handing off
     e.source?.postMessage({ type: "tb-ack" }, e.origin);
-    try { sessionStorage.setItem("tb-leumi-handoff", JSON.stringify({ body, number })); } catch {}
+    saveLeumiHandoff({ body, number });
     location.href = "index.html";
   } catch {
     showError(T.leumiBad);
@@ -96,7 +97,7 @@ $("leumi-form").addEventListener("submit", async (event) => {
     saveSaved({ leumi: r.body.session });
     // Hand the data we just read to index.html so it shows at once, instead
     // of making it run a second full headless login to fetch the same thing.
-    try { sessionStorage.setItem("tb-leumi-handoff", JSON.stringify({ body: r.body.body, number: r.body.number, session: r.body.session })); } catch {}
+    saveLeumiHandoff({ body: r.body.body, number: r.body.number, session: r.body.session });
     location.href = "index.html";
   } catch (e) {
     log(`exception: ${e?.name ?? "error"}`);
