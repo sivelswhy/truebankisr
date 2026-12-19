@@ -49,6 +49,15 @@ import Testing
     #expect(account.txns[1].chargedAmount == -964.2)
 }
 
+@Test func readsLeumiSessionIDWithEscapedQuotes() {
+    let html = #"var privateData = {"SO_Signon":"{\"SessionID\":\"031800abc\",\"FIID\":\"Leumi\"}"};"#
+    #expect(LeumiParser.sessionID(from: html) == "031800abc")
+}
+
+@Test func readsLeumiSessionIDWithPlainQuotes() {
+    #expect(LeumiParser.sessionID(from: #"{"SessionID":"031800abc"}"#) == "031800abc")
+}
+
 @Test func leumiWithoutBalanceFails() throws {
     let envelope = try JSONSerialization.data(withJSONObject: ["jsonResp": "{}"])
     #expect(throws: ParseError.self) { try LeumiParser.parse(envelope, accountNumber: "x") }

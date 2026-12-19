@@ -368,14 +368,24 @@ enum LeumiScraper {
         d.step("Leumi: reading the account")
         struct Direct: Error { var what: String }
         // The SessionID the page embeds is needed in every call's body.
-        let (pageStatus, page) = try await d.fetch("\(base)/eBanking/SO/SPA.aspx")
-        let html = String(decoding: page, as: UTF8.self)
-        guard pageStatus == 200,
-              // Embedded inside a JSON string, so its quotes may come escaped: {\"SessionID\":\"…\"
-              let match = try? NSRegularExpression(pattern: #"\\?"SessionID\\?"\s*:\s*\\?"([A-Za-z0-9]+)"#)
-                  .firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
-              let range = Range(match.range(at: 1), in: html) else { throw Direct(what: "no SessionID (HTTP \(pageStatus))") }
-        let id = html[range]
+        // Leumi's SPA can still be settling right after login: retry like the web relay.
+        var sessionID: String?
+        var pageStatus = 0
+        var htmlLength = 0
+        for attempt in 0..<4 {
+            if attempt > 0 { try await Task.sleep(for: .milliseconds(1500)) }
+            let (status, page) = try await d.fetch("\(base)/eBanking/SO/SPA.aspx")
+            pageStatus = status
+            let html = String(decoding: page, as: UTF8.self)
+            htmlLength = html.count
+            if status == 200, let found = LeumiParser.sessionID(from: html) {
+                sessionID = found
+                break
+            }
+        }
+        guard let id = sessionID else {
+            throw Direct(what: "no SessionID after 4 tries (HTTP \(pageStatus), \(htmlLength) bytes)")
+        }
 
         func broker(_ module: String, _ fields: [String: Any]) async throws -> Data {
             var obj = fields

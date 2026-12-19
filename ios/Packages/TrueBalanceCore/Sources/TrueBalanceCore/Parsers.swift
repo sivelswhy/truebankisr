@@ -181,6 +181,17 @@ public enum MaxParser {
 /// Leumi `UC_SO_27_GetBusinessAccountTrx` response → account with balance.
 /// Port of the mapping in israeli-bank-scrapers' `leumi.ts`.
 public enum LeumiParser {
+    /// `SPA.aspx` embeds the id inside a JSON string, so the quotes may be
+    /// escaped: `{"SO_Signon":"{\"SessionID\":\"031800abc\",…"}`. Same pattern
+    /// as the web relay (`site/api/leumiAccount.js`).
+    public static func sessionID(from html: String) -> String? {
+        let pattern = #"\\?"SessionID\\?"\s*:\s*\\?"([A-Za-z0-9]+)\\?""#
+        guard let match = try? NSRegularExpression(pattern: pattern)
+            .firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
+              let range = Range(match.range(at: 1), in: html) else { return nil }
+        return String(html[range])
+    }
+
     struct Envelope: Decodable { var jsonResp: String }
 
     struct Inner: Decodable {
