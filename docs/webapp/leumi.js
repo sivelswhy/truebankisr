@@ -35,7 +35,7 @@ export function leumiBookmarklet(siteOrigin) {
     try {
       const base = location.origin;
       const page = await (await fetch(base + "/eBanking/SO/SPA.aspx", { credentials: "include" })).text();
-      const session = page.match(/"SessionID"\s*:\s*"([A-Za-z0-9]+)"/);
+      const session = page.match(/\\?"SessionID\\?"\s*:\s*\\?"([A-Za-z0-9]+)\\?"/); // quotes may come escaped (inside a JSON string)
       if (!session) throw new Error("no session: sign in to Leumi first");
 
       const broker = async (module, fields) => {

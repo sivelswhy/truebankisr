@@ -48,6 +48,17 @@ test("the SessionID is embedded in every broker call's body", async () => {
   }
 });
 
+test("reads the SessionID Leumi really sends: inside a JSON string, quotes escaped", async () => {
+  const d = fakeDriver([
+    `var privateData = {"SO_Signon":"{\\"SessionID\\":\\"031800abc\\",\\"FIID\\":\\"Leumi\\"}"};`,
+    inner({}),
+    inner({ AccountsItems: [{ MaskedNumber: "1/2/3" }] }),
+    inner({}),
+  ]);
+  await readAccount(d);
+  assert.equal(JSON.parse(JSON.parse(d.bodies[0]).reqObj).SessionHeader.SessionID, "031800abc");
+});
+
 test("no SessionID on the account page is a clear error, not a crash further down", async () => {
   const d = fakeDriver([`no session here`]);
   await assert.rejects(readAccount(d, { attempts: 1, sleep: async () => {} }), LeumiAccountError);

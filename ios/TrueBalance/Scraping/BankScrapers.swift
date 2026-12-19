@@ -371,8 +371,11 @@ enum LeumiScraper {
         let (pageStatus, page) = try await d.fetch("\(base)/eBanking/SO/SPA.aspx")
         let html = String(decoding: page, as: UTF8.self)
         guard pageStatus == 200,
-              let match = html.range(of: #""SessionID"\s*:\s*"([A-Za-z0-9]+)""#, options: .regularExpression),
-              let id = html[match].split(separator: "\"").dropLast().last else { throw Direct(what: "no SessionID (HTTP \(pageStatus))") }
+              // Embedded inside a JSON string, so its quotes may come escaped: {\"SessionID\":\"…\"
+              let match = try? NSRegularExpression(pattern: #"\\?"SessionID\\?"\s*:\s*\\?"([A-Za-z0-9]+)"#)
+                  .firstMatch(in: html, range: NSRange(html.startIndex..., in: html)),
+              let range = Range(match.range(at: 1), in: html) else { throw Direct(what: "no SessionID (HTTP \(pageStatus))") }
+        let id = html[range]
 
         func broker(_ module: String, _ fields: [String: Any]) async throws -> Data {
             var obj = fields

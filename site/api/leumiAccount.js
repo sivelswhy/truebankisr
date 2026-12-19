@@ -10,7 +10,9 @@ export class LeumiAccountError extends Error {}
 
 /** The `SessionID` a fetch of the account page embeds, or null when this answer doesn't have one. */
 function sessionIdFrom(html) {
-  return html.match(/"SessionID"\s*:\s*"([A-Za-z0-9]+)"/)?.[1] ?? null;
+  // Leumi embeds it inside a JSON string, so its quotes come escaped:
+  // var privateData = {"SO_Signon":"{\"SessionID\":\"…\",…
+  return html.match(/\\?"SessionID\\?"\s*:\s*\\?"([A-Za-z0-9]+)\\?"/)?.[1] ?? null;
 }
 
 /**
