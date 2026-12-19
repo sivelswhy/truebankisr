@@ -173,13 +173,19 @@ async function openAnswer(res, responseKey) {
 }
 
 /** POSTs an encrypted request to a relay; decrypts a 200, passes through any error as-is (plain, no secret in it). */
-export async function callRelay(url, fields) {
+export async function callRelay(url, fields, log = () => {}) {
+  log(`sealing request for ${new URL(url).pathname}`);
   const { body, responseKey } = await sealEnvelope(url, fields);
+  log(`POST ${body.length} bytes`);
   const res = await fetch(url, {
     method: "POST", headers: { "Content-Type": "application/json" }, body,
     cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer",
   });
-  return res.status === 200 ? { ok: true, body: await openAnswer(res, responseKey) } : { ok: false, status: res.status, error: (await res.json().catch(() => ({}))).error };
+  log(`HTTP ${res.status}`);
+  if (res.status === 200) return { ok: true, body: await openAnswer(res, responseKey) };
+  const error = (await res.json().catch(() => ({}))).error;
+  log(`error: ${error ?? "(none)"}`);
+  return { ok: false, status: res.status, error };
 }
 
 // The session tokens (never the password, never account data) are kept in

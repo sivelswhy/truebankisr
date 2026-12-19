@@ -35,19 +35,19 @@ export const OPTIONS = preflight;
 export async function POST(request, { launch = launchBrowser, open = openDriver, loginOptions = {}, accountOptions = {} } = {}) {
   const { origin, ok } = originGuard(request);
   if (!ok) return json({ error: "forbidden" }, 403, origin);
-  if (!(request.headers.get("content-type") ?? "").includes("application/json")) return json({ error: "bad request" }, 400, origin);
+  if (!(request.headers.get("content-type") ?? "").includes("application/json")) return json({ error: "bad content-type" }, 400, origin);
 
   const ip = (request.headers.get("x-forwarded-for") ?? "unknown").split(",")[0].trim();
 
   let fields;
   try {
     const text = await request.text();
-    if (text.length > 6000) return json({ error: "bad request" }, 400, origin);
+    if (text.length > 6000) return json({ error: "too large" }, 400, origin);
     fields = openEnvelope(text);
   } catch {
-    return json({ error: "bad request" }, 400, origin);
+    return json({ error: "bad envelope" }, 400, origin);
   }
-  if (!fields) return json({ error: "bad request" }, 400, origin);
+  if (!fields) return json({ error: "bad envelope" }, 400, origin);
   const { mode, username, password, token, responseKey } = fields;
 
   let resumed = null; // { cookies, number } from a session token, when refreshing
@@ -59,7 +59,7 @@ export async function POST(request, { launch = launchBrowser, open = openDriver,
     if (limited(ip)) return json({ error: "rate limited" }, 429, origin);
     if (typeof username !== "string" || typeof password !== "string" || !username || !password
         || username.length > 200 || password.length > 200) {
-      return json({ error: "bad request" }, 400, origin);
+      return json({ error: "bad fields" }, 400, origin);
     }
   }
 

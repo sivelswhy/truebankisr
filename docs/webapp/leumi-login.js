@@ -18,6 +18,17 @@ function showError(message) {
   e.hidden = !message;
 }
 
+// A visible, on-page log of the relay call (steps, HTTP status, error code).
+// Never the password: callRelay only logs sizes and codes, not field values.
+const logBox = el("pre", { class: "relaylog", "aria-live": "polite" });
+logBox.hidden = true;
+$("advanced-box").insertAdjacentElement("beforebegin", logBox);
+function log(line) {
+  logBox.hidden = false;
+  const t = new Date().toLocaleTimeString();
+  logBox.textContent += `${t}  ${line}\n`;
+}
+
 // ---- Fallback: a bookmark run on Leumi's own page, no server involved ----
 
 const link = el("a", { class: "bm", href: bookmarkletHref(location.origin), title: T.dragOnly, draggable: "true" }, icon("Bank", { size: 18 }), el("span", { text: T.bookmarkName }));
@@ -70,15 +81,20 @@ $("leumi-form").addEventListener("submit", async (event) => {
   showError("");
   $("lgo").disabled = true;
   $("lgo").textContent = T.leumiBusy;
+  logBox.textContent = "";
+  log("connecting to Leumi (up to 180s)");
   try {
-    const r = await callRelay(`${RELAY}/api/leumi`, { mode: "login", username, password });
+    const r = await callRelay(`${RELAY}/api/leumi`, { mode: "login", username, password }, log);
     if (!r.ok) {
-      showError({ refused: T.leumiRefused, blocked: T.leumiBlocked, changePassword: T.leumiChangePassword, timeout: T.leumiTimeout, firewall: T.leumiFirewall, "rate limited": T.rate }[r.error] ?? T.leumiDown);
+      log(`failed: HTTP ${r.status} ${r.error ?? ""}`);
+      showError({ refused: T.leumiRefused, blocked: T.leumiBlocked, changePassword: T.leumiChangePassword, timeout: T.leumiTimeout, firewall: T.leumiFirewall, "rate limited": T.rate }[r.error] ?? `${T.leumiDown} (${r.error ?? r.status})`);
       return;
     }
+    log("success: account read, signing in");
     saveSaved({ leumi: r.body.session });
     location.href = "index.html";
-  } catch {
+  } catch (e) {
+    log(`exception: ${e?.name ?? "error"}`);
     showError(navigator.onLine ? T.leumiDown : T.offline);
   } finally {
     $("lgo").disabled = false;
