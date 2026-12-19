@@ -20,6 +20,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.0.47",
+          "buildVersion": "47",
+          "date": "2026-12-19T16:15:03.881Z",
+          "localizedDescription": "iPhone: read Leumi SessionID with escaped quotes, retry like the web relay",
+          "downloadURL": "https://github.com/sivelswhy/truebankisr/releases/download/build-47/TrueBalance.ipa",
+          "size": 2081570,
+          "minOSVersion": "18.0"
+        },
+        {
           "version": "1.0.46",
           "buildVersion": "46",
           "date": "2026-12-19T15:33:55.409Z",
@@ -98,15 +107,6 @@
           "localizedDescription": "iOS: drop the Leumi − Max box from the hero card; the calculation shows on tap",
           "downloadURL": "https://github.com/sivelswhy/truebankisr/releases/download/build-35/TrueBalance.ipa",
           "size": 1804600,
-          "minOSVersion": "18.0"
-        },
-        {
-          "version": "1.0.34",
-          "buildVersion": "34",
-          "date": "2026-10-20T23:04:17.585Z",
-          "localizedDescription": "iOS: Russian and Arabic localizations (app, widget, Siri, Info.plist)",
-          "downloadURL": "https://github.com/sivelswhy/truebankisr/releases/download/build-34/TrueBalance.ipa",
-          "size": 1805430,
           "minOSVersion": "18.0"
         }
       ]
