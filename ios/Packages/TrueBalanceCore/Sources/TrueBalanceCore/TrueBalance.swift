@@ -25,13 +25,21 @@ public enum TrueBalance {
         let all = cards.flatMap(\.txns).map { t in
             t.chargedCurrency == "ILS" ? t : fxRates[t.chargedCurrency].map { converted(t, rate: $0) } ?? t
         }
+        // Pending charges join the cycle's real debit day when the card company moved
+        // it (weekend or holiday, e.g. Saturday the 2nd debited on Sunday the 3rd).
+        let nominal = nextBillingDay(after: today, billingDay: billingDay)
+        let late = String(nominal.prefix(8)) + String(format: "%02d", billingDay + 6)
+        let pendingDay = all.filter { $0.status != .pending }
+            .map { Israel.day($0.processedDate) }
+            .filter { $0 >= nominal && $0 <= late }
+            .min() ?? nominal
         for txn in all {
             if txn.chargedCurrency != "ILS" {
                 ignoredForeign.append(txn)
                 continue
             }
             // Pending txns have no payment date yet: they go to the next billing cycle.
-            let day = txn.status == .pending ? nextBillingDay(after: today, billingDay: billingDay) : Israel.day(txn.processedDate)
+            let day = txn.status == .pending ? pendingDay : Israel.day(txn.processedDate)
             let notYetDebited = day > today || (day == today && !debitedToday)
             guard notYetDebited else { continue }
             byDay[day, default: []].append(txn)

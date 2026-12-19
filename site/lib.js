@@ -119,13 +119,25 @@ export function nextBillingDay(today, billingDay = 2) {
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
+/**
+ * The day pending charges will really be debited: the nominal billing day, or
+ * the known payment day of that cycle when Max moved it (weekend or holiday,
+ * e.g. Saturday the 2nd debited on Sunday the 3rd), up to 6 days later.
+ */
+export function pendingDebitDay(today, knownDays, billingDay = 2) {
+  const nominal = nextBillingDay(today, billingDay);
+  const late = `${nominal.slice(0, 8)}${pad(billingDay + 6)}`;
+  return knownDays.filter((d) => d && d >= nominal && d <= late).sort()[0] ?? nominal;
+}
+
 /** Shekel charges still to be debited, per debit day, soonest first. Pending ones go to the next cycle. */
 export function upcoming(txns, today = israelDay()) {
   const byDay = new Map();
   const foreign = [];
+  const pendingDay = pendingDebitDay(today, txns.filter((t) => !t.pending).map((t) => t.paymentDay));
   for (const t of txns) {
     if (t.currency !== "ILS") { foreign.push(t); continue; }
-    const day = t.pending ? nextBillingDay(today) : t.paymentDay;
+    const day = t.pending ? pendingDay : t.paymentDay;
     if (day <= today) continue;
     if (!byDay.has(day)) byDay.set(day, []);
     byDay.get(day).push(t);

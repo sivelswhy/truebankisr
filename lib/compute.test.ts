@@ -47,6 +47,18 @@ test('pending txns go to the next billing day', () => {
   assert.equal(r.trueBalance, 970);
 });
 
+test('pending txns join the real debit day when it moves past a weekend', () => {
+  // Saturday Jan 2 2027: Max debits on Sunday the 3rd; a pending Gett hold must join it.
+  const r = computeTrueBalance(
+    { accountNumber: 'b', balance: 1000, txns: [] },
+    [{ accountNumber: 'c', txns: [card('2027-01-02T22:00:00.000Z', 100), card('2026-12-18T10:00:00.000Z', 30, { status: 'pending' })] }],
+    { now: new Date('2026-12-19T09:00:00Z') },
+  );
+  assert.equal(r.nextCharge?.chargeDate, '2027-01-03');
+  assert.equal(r.nextCharge?.total, 130);
+  assert.equal(r.upcoming.length, 1);
+});
+
 test('on billing day, charge counts until the bank shows the debit', () => {
   const billingNow = new Date('2026-11-02T08:00:00Z');
   const cards = [{ accountNumber: 'c', txns: [card('2026-11-01T22:00:00.000Z', 300)] }];

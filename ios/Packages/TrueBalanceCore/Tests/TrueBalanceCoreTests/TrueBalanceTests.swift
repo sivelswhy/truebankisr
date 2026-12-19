@@ -55,6 +55,20 @@ private let now = iso("2026-10-19T09:00:00Z")
     #expect(r.trueBalance == 970)
 }
 
+@Test func pendingJoinsDebitMovedPastWeekend() throws {
+    // Saturday Jan 2 2027: Max debits on Sunday the 3rd; a pending Gett hold must join it.
+    let r = try TrueBalance.compute(
+        bank: Account(accountNumber: "b", balance: 1000, txns: []),
+        cards: [Account(accountNumber: "c", txns: [
+            card("2027-01-02T22:00:00Z", 100), // Jan 3 Israel time
+            card("2026-12-18T10:00:00Z", 30, status: .pending),
+        ])],
+        now: iso("2026-12-19T09:00:00Z"))
+    #expect(r.nextCharge?.chargeDate == "2027-01-03")
+    #expect(r.nextCharge?.total == 130)
+    #expect(r.upcoming.count == 1)
+}
+
 @Test func pendingInDecemberRollsToJanuary() {
     #expect(TrueBalance.nextBillingDay(after: "2026-12-15", billingDay: 2) == "2027-01-02")
     #expect(TrueBalance.nextBillingDay(after: "2026-12-02", billingDay: 2) == "2026-12-02")

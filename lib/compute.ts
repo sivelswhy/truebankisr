@@ -105,6 +105,17 @@ export function computeTrueBalance(
   };
   const all = cards.flatMap((c) => c.txns).map(convert);
 
+  // Pending charges join the cycle's real debit day when the card company moved
+  // it (weekend or holiday, e.g. Saturday the 2nd debited on Sunday the 3rd).
+  const nominal = nextBillingDay(today, billingDay);
+  const late = `${nominal.slice(0, 8)}${String(billingDay + 6).padStart(2, '0')}`;
+  const pendingDay =
+    all
+      .filter((t) => t.status !== 'pending' && t.processedDate)
+      .map((t) => israelDay(t.processedDate))
+      .filter((d) => d >= nominal && d <= late)
+      .sort()[0] ?? nominal;
+
   const ignoredForeign: Txn[] = [];
   const byDay = new Map<string, Txn[]>();
   for (const txn of all) {
@@ -113,7 +124,7 @@ export function computeTrueBalance(
       continue;
     }
     // Pending txns have no payment date yet: they go to the next billing cycle.
-    const day = txn.status === 'pending' ? nextBillingDay(today, billingDay) : israelDay(txn.processedDate);
+    const day = txn.status === 'pending' ? pendingDay : israelDay(txn.processedDate);
     const notYetDebited = day > today || (day === today && !debitedToday);
     if (!notYetDebited) continue;
     if (!byDay.has(day)) byDay.set(day, []);

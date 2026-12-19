@@ -60,6 +60,15 @@ test("upcoming groups by debit day, pending go to the next cycle, past debits ar
   assert.deepEqual(charges.map((c) => [c.day, c.total]), [["2026-12-02", 150]]);
 });
 
+test("pending charges join the real debit day when Max moves it past a weekend", () => {
+  const all = parseAll({ months: [{ result: { transactions: [
+    row({ dealData: { arn: "a" }, paymentDate: "2027-01-03T00:00:00", actualPaymentAmount: 100 }),
+    row({ dealData: { arn: "gett" }, paymentDate: null, actualPaymentAmount: 0, originalAmount: 30, originalCurrency: "ILS" }),
+  ] } }] });
+  const { charges } = upcoming(all, "2026-12-19");
+  assert.deepEqual(charges.map((c) => [c.day, c.total]), [["2027-01-03", 130]]);
+});
+
 test("spending by category counts the month's purchases only", () => {
   const all = parseAll({ months: [{ result: { transactions: [
     row({ dealData: { arn: "a" }, actualPaymentAmount: 60 }),
