@@ -20,14 +20,17 @@ function showError(message) {
 
 // A visible, on-page log of the relay call (steps, HTTP status, error code).
 // Never the password: callRelay only logs sizes and codes, not field values.
+const BUILD = "leumi-ui v3";
 const logBox = el("pre", { class: "relaylog", "aria-live": "polite" });
-logBox.hidden = true;
 $("advanced-box").insertAdjacentElement("beforebegin", logBox);
 function log(line) {
-  logBox.hidden = false;
   const t = new Date().toLocaleTimeString();
   logBox.textContent += `${t}  ${line}\n`;
+  logBox.scrollTop = logBox.scrollHeight;
 }
+log(`${BUILD} loaded`); // proves which cached build is running
+window.addEventListener("error", (e) => log(`JS error: ${e.message}`));
+window.addEventListener("unhandledrejection", (e) => log(`promise rejected: ${e.reason?.message ?? e.reason}`));
 
 // ---- Fallback: a bookmark run on Leumi's own page, no server involved ----
 
@@ -81,7 +84,6 @@ $("leumi-form").addEventListener("submit", async (event) => {
   showError("");
   $("lgo").disabled = true;
   $("lgo").textContent = T.leumiBusy;
-  logBox.textContent = "";
   log("connecting to Leumi (up to 180s)");
   try {
     const r = await callRelay(`${RELAY}/api/leumi`, { mode: "login", username, password }, log);
