@@ -20,6 +20,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "1.0.46",
+          "buildVersion": "46",
+          "date": "2026-12-19T15:33:55.409Z",
+          "localizedDescription": "Leumi: read the SessionID Leumi really sends (escaped quotes)",
+          "downloadURL": "https://github.com/sivelswhy/truebankisr/releases/download/build-46/TrueBalance.ipa",
+          "size": 2081105,
+          "minOSVersion": "18.0"
+        },
+        {
           "version": "1.0.45",
           "buildVersion": "45",
           "date": "2026-11-10T11:58:11.289Z",
@@ -98,15 +107,6 @@
           "localizedDescription": "iOS: Russian and Arabic localizations (app, widget, Siri, Info.plist)",
           "downloadURL": "https://github.com/sivelswhy/truebankisr/releases/download/build-34/TrueBalance.ipa",
           "size": 1805430,
-          "minOSVersion": "18.0"
-        },
-        {
-          "version": "1.0.32",
-          "buildVersion": "32",
-          "date": "2026-10-20T22:16:49.643Z",
-          "localizedDescription": "iOS: on-device log of refresh steps and errors, exportable from settings and the status popover",
-          "downloadURL": "https://github.com/sivelswhy/truebankisr/releases/download/build-32/TrueBalance.ipa",
-          "size": 1753141,
           "minOSVersion": "18.0"
         }
       ]
